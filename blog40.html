@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A practical guide to using ChatGPT, Cursor, Codex, and GitHub Copilot efficiently as a developer, engineer, or system architect." />
+  <meta name="author" content="Mashrur Hossain Khan" />
+  <title>How Developers Can Use ChatGPT, Cursor, Codex, and Copilot Efficiently | Mashrur Hossain Khan</title>
+  <style>
+    :root{--bg:#07111f;--surface:#0d1b2a;--card:rgba(255,255,255,.055);--text:#eaf2ff;--muted:#a9bad0;--accent:#7c9cff;--accent2:#4ee0b7;--border:rgba(255,255,255,.11);--shadow:0 20px 50px rgba(0,0,0,.28);--max:1120px;--radius:20px}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,rgba(124,156,255,.16),transparent 32%),radial-gradient(circle at top right,rgba(78,224,183,.1),transparent 25%),var(--bg);color:var(--text);line-height:1.75}a{color:inherit;text-decoration:none}.container{width:min(92%,var(--max));margin:0 auto}
+    .topbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px);background:rgba(7,17,31,.82);border-bottom:1px solid var(--border)}.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-weight:800;letter-spacing:.02em}.brand span,.eyebrow,.arrow{color:var(--accent2)}.nav-links{display:flex;gap:20px;color:var(--muted);font-size:.95rem}.nav-links a:hover{color:var(--text)}
+    .hero{padding:96px 0 70px}.hero-grid{display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:52px}.eyebrow{display:inline-flex;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:rgba(78,224,183,.08);font-size:.85rem;font-weight:700;margin-bottom:22px}h1{font-size:clamp(2.7rem,7vw,5.4rem);line-height:1.03;letter-spacing:-.045em}.gradient-text{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin-top:26px;color:var(--muted);font-size:1.15rem;max-width:760px}.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}.button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:750;transition:.25s}.button:hover{transform:translateY(-2px)}.primary{background:linear-gradient(135deg,var(--accent),#5f7eff);box-shadow:0 12px 30px rgba(124,156,255,.28)}.secondary{border:1px solid var(--border);background:rgba(255,255,255,.04)}
+    .hero-panel,.card{padding:26px;border:1px solid var(--border);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:var(--shadow)}.hero-panel h3{margin-bottom:16px}.mini-flow{display:grid;gap:12px}.mini-step{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.045)}.mini-step strong{display:block}.mini-step span,.card p,.card li{color:var(--muted);font-size:.92rem}.number{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:10px;color:var(--bg);background:var(--accent2);font-weight:900}
+    section{padding:72px 0}.section-heading{max-width:800px;margin-bottom:34px}.section-heading h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.15;letter-spacing:-.025em}.section-heading p{color:var(--muted);margin-top:14px}.tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.tool-card{min-height:260px;padding:24px}.tool-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(124,156,255,.14);color:var(--accent);font-weight:900;margin-bottom:18px}.tool-card h3,.principle h3{margin-bottom:10px}.tool-card ul{margin-top:14px;padding-left:20px}
+    .workflow{display:grid;gap:22px}.workflow-step{display:grid;grid-template-columns:64px 1fr;gap:22px;padding:26px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(90deg,rgba(124,156,255,.07),rgba(255,255,255,.025))}.step-index{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--bg);font-weight:900}.workflow-step h3{margin-bottom:8px;font-size:1.35rem}.workflow-step p,.workflow-step li{color:var(--muted)}.workflow-step ul{padding-left:22px;margin-top:10px}.code-block{margin-top:18px;padding:20px;overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:#020914}pre,code{font-family:"SFMono-Regular",Consolas,monospace}pre{white-space:pre-wrap;color:#d9e7ff;font-size:.92rem;line-height:1.65}
+    .principles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.callout{margin-top:28px;padding:28px;border:1px solid rgba(124,156,255,.32);border-radius:var(--radius);background:linear-gradient(135deg,rgba(124,156,255,.16),rgba(78,224,183,.1))}.callout h3{margin-bottom:10px}.callout p{color:#d9e5f7}.final-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}.flow-pill{padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.045);font-weight:700}.arrow{font-weight:900}footer{padding:44px 0 54px;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+    @media(max-width:960px){.hero-grid,.tool-grid,.principles-grid{grid-template-columns:1fr 1fr}.hero-grid{align-items:start}}@media(max-width:680px){.nav-links{display:none}.hero{padding-top:72px}.hero-grid,.tool-grid,.principles-grid{grid-template-columns:1fr}.workflow-step{grid-template-columns:1fr}.step-index{width:44px;height:44px}section{padding:56px 0}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="container nav"><a href="index.html" class="brand">Mashrur<span>.dev</span></a><nav class="nav-links" aria-label="Primary navigation"><a href="blog.html">All Blogs</a><a href="#tools">Tools</a><a href="#workflow">Workflow</a><a href="#prompt">Prompt Formula</a><a href="#mindset">Mindset</a></nav></div></header>
+  <main>
+    <section class="hero"><div class="container hero-grid"><div><div class="eyebrow">AI-Assisted Software Engineering</div><h1>How Developers Can Use <span class="gradient-text">ChatGPT, Cursor, Codex &amp; Copilot</span> Efficiently</h1><p>AI tools are most effective when they support engineering thinking—not replace it. This guide explains how developers, DevOps engineers, and system architects can use each tool at the right stage of the software development lifecycle.</p><div class="hero-actions"><a href="#workflow" class="button primary">View the Workflow</a><a href="#prompt" class="button secondary">Copy the Prompt Formula</a></div></div>
+      <aside class="hero-panel"><h3>The efficient AI workflow</h3><div class="mini-flow"><div class="mini-step"><div class="number">1</div><div><strong>Think</strong><span>Clarify requirements and constraints.</span></div></div><div class="mini-step"><div class="number">2</div><div><strong>Design</strong><span>Choose architecture and trade-offs.</span></div></div><div class="mini-step"><div class="number">3</div><div><strong>Build</strong><span>Implement focused, testable tasks.</span></div></div><div class="mini-step"><div class="number">4</div><div><strong>Verify</strong><span>Review, test, secure, and document.</span></div></div></div></aside></div></section>
+
+    <section id="tools"><div class="container"><div class="section-heading"><h2>Understand the role of each tool</h2><p>These platforms overlap, but they are not identical. Productivity improves when each tool is assigned a clear responsibility.</p></div><div class="tool-grid">
+      <article class="card tool-card"><div class="tool-icon">C</div><h3>ChatGPT</h3><p>Best used as a teacher, analyst, reviewer, and system-design partner.</p><ul><li>Clarify requirements</li><li>Explain technologies</li><li>Compare architecture options</li><li>Review code and documentation</li></ul></article>
+      <article class="card tool-card"><div class="tool-icon">Cu</div><h3>Cursor</h3><p>Best used as an interactive pair programmer inside an existing codebase.</p><ul><li>Explore repositories</li><li>Edit multiple files</li><li>Refactor existing code</li><li>Run and repair tests</li></ul></article>
+      <article class="card tool-card"><div class="tool-icon">Cx</div><h3>Codex</h3><p>Best used for larger, clearly scoped engineering tasks.</p><ul><li>Implement defined features</li><li>Handle migrations</li><li>Investigate CI failures</li><li>Add regression tests</li></ul></article>
+      <article class="card tool-card"><div class="tool-icon">Co</div><h3>GitHub Copilot</h3><p>Best used for continuous coding assistance and repetitive work.</p><ul><li>Complete functions</li><li>Generate test cases</li><li>Create boilerplate</li><li>Assist with pull requests</li></ul></article>
+    </div></div></section>
+
+    <section id="workflow"><div class="container"><div class="section-heading"><h2>A step-by-step AI development workflow</h2><p>The safest and most efficient approach is to move from understanding, to architecture, to implementation, and finally to verification.</p></div><div class="workflow">
+      <article class="workflow-step"><div class="step-index">01</div><div><h3>Understand the problem with ChatGPT</h3><p>Start by explaining the business problem, users, technical constraints, and expected outcome. Ask the AI to identify missing requirements before generating code.</p><div class="code-block"><pre>I'm building an employee leave management system using
+React, Node.js, and PostgreSQL.
+
+Identify:
+- Actors and permissions
+- Functional requirements
+- Edge cases
+- Security risks
+- Missing business rules
+
+Do not write code yet.</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">02</div><div><h3>Design the system before implementation</h3><p>Ask for architecture options, not a single “best” answer. Understand the trade-offs involving cost, scalability, availability, security, and operational complexity.</p><div class="code-block"><pre>Design three AWS architecture options for this application.
+
+Compare:
+- ECS Fargate
+- EC2
+- Lambda
+
+Explain cost, scalability, operational complexity,
+security considerations, and when each option is appropriate.</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">03</div><div><h3>Break the work into small engineering tasks</h3><p>Avoid asking an agent to build the entire application at once. Divide the work into focused tasks with clear acceptance criteria.</p><ul><li>Initialise the project</li><li>Create database migrations</li><li>Implement authentication</li><li>Build one endpoint at a time</li><li>Add tests, Docker, CI/CD, and documentation</li></ul></div></article>
+      <article class="workflow-step"><div class="step-index">04</div><div><h3>Use Cursor while actively working in the repository</h3><p>Let Cursor inspect the relevant files first. Ask for an explanation and implementation plan before allowing changes.</p><div class="code-block"><pre>Read the authentication controller, service,
+middleware, and tests.
+
+Explain the current login flow and identify where
+refresh-token rotation should be implemented.
+
+Do not edit anything yet.</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">05</div><div><h3>Use Copilot for repetitive and predictable code</h3><p>Copilot is useful for DTOs, interfaces, mapping functions, test data, and small implementation details. Always inspect suggestions before accepting them.</p><ul><li>Check whether the API really exists</li><li>Confirm library and framework versions</li><li>Validate inputs and errors</li><li>Ensure tests verify real behaviour</li></ul></div></article>
+      <article class="workflow-step"><div class="step-index">06</div><div><h3>Delegate well-defined repository tasks to Codex</h3><p>Codex works best when the instruction resembles a high-quality engineering ticket rather than a vague request.</p><div class="code-block"><pre>Investigate issue #142.
+
+- Reproduce the problem
+- Identify the root cause
+- Implement the smallest safe fix
+- Add a regression test
+- Run the affected test suites
+- Do not modify unrelated files
+- Summarise all changes</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">07</div><div><h3>Review every AI-generated change</h3><p>AI completion is not proof of correctness. Review behaviour, changed files, tests, security, operations, and complexity.</p><div class="code-block"><pre>Review this diff as a strict senior engineer.
+
+Look for:
+- Correctness problems
+- Security weaknesses
+- Missing edge cases
+- Architectural violations
+- Weak or misleading tests
+
+Rank findings by severity. Do not rewrite the code yet.</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">08</div><div><h3>Verify with real engineering tools</h3><p>AI output remains a hypothesis until the code is executed, tested, analysed, and reviewed.</p><div class="code-block"><pre># JavaScript / TypeScript
+npm test
+npm run lint
+npm run typecheck
+npm audit
+docker build .
+
+# Python
+pytest
+ruff check .
+mypy .
+pip-audit</pre></div></div></article>
+      <article class="workflow-step"><div class="step-index">09</div><div><h3>Use AI to create and maintain documentation</h3><p>After the code is stable, use AI to update README files, architecture decisions, deployment guides, runbooks, pull-request descriptions, and release notes.</p></div></article>
+    </div></div></section>
+
+    <section id="prompt"><div class="container"><div class="section-heading"><h2>A reusable prompt formula</h2><p>Strong output usually starts with clear context, constraints, and verification criteria.</p></div><div class="code-block"><pre>Context:
+What system or project is this?
+
+Objective:
+What exact outcome is required?
+
+Relevant scope:
+Which files, services, or components are involved?
+
+Constraints:
+Which technologies, patterns, and limitations must be followed?
+
+Acceptance criteria:
+How will we know the task is complete?
+
+Verification:
+Which tests and commands must be run?
+
+Boundaries:
+What must not be changed?
+
+Output:
+Do I want a plan, code, review, explanation, or documentation?</pre></div><div class="callout"><h3>Why this formula works</h3><p>It reduces ambiguity, limits unnecessary changes, improves test quality, and makes the AI behave more like an engineer working from a proper task description.</p></div></div></section>
+
+    <section id="mindset"><div class="container"><div class="section-heading"><h2>The engineering mindset that matters</h2><p>The goal is not to make AI responsible for the system. The goal is to make the engineer faster, more informed, and more consistent.</p></div><div class="principles-grid"><article class="card principle"><h3>Keep human ownership</h3><p>Requirements, architecture, security decisions, production access, and deployment approval should remain under human control.</p></article><article class="card principle"><h3>Ask for trade-offs</h3><p>Strong engineers ask why an option is appropriate, what it costs, and when another option becomes better.</p></article><article class="card principle"><h3>Verify, do not assume</h3><p>Run the tests, inspect the diff, confirm the APIs, check the logs, and verify rollback before trusting generated work.</p></article></div><div class="callout"><h3>The ideal division of work</h3><div class="final-flow" aria-label="AI development workflow"><span class="flow-pill">ChatGPT: Think &amp; Design</span><span class="arrow">→</span><span class="flow-pill">Cursor: Explore &amp; Implement</span><span class="arrow">→</span><span class="flow-pill">Copilot: Accelerate Coding</span><span class="arrow">→</span><span class="flow-pill">Codex: Delegate Tasks</span><span class="arrow">→</span><span class="flow-pill">Engineer: Review &amp; Approve</span></div></div></div></section>
+  </main>
+  <footer><div class="container"><p>Built for developers, DevOps engineers, and system architects who want to use AI responsibly and efficiently.</p><p><a href="blog.html">← Back to all blogs</a></p></div></footer>
+</body>
+</html>

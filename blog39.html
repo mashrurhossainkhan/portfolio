@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="A detailed hands-on guide to automating an AWS web stack with Python and Boto3, including EC2, security groups, Apache, an Application Load Balancer, health checks, state tracking, and cleanup." />
+    <meta name="author" content="Mashrur Hossain Khan" />
+    <title>Automating an AWS EC2 Web Stack with Python and Boto3 | Mashrur Hossain Khan</title>
+
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/unicons.css" />
+    <link rel="stylesheet" href="css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
+    <link rel="stylesheet" href="css/tooplate-style.css" />
+
+    <style>
+      :root { --ink:#1d2c40; --muted:#596575; --line:#dbe4ed; --panel:#f6f9fc; --accent:#c65d18; --accent-two:#286f9b; --code:#15202c; }
+      .blog-header { padding:120px 0 68px; background:radial-gradient(circle at top left,rgba(198,93,24,.17),transparent 34%),radial-gradient(circle at top right,rgba(40,111,155,.18),transparent 36%),linear-gradient(180deg,#fafcfe 0%,#edf3f8 100%); }
+      .blog-badge { display:inline-block; margin-bottom:18px; padding:8px 14px; border-radius:999px; background:rgba(198,93,24,.11); color:var(--accent); font-size:.9rem; font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
+      .blog-header h1 { margin-bottom:20px; color:var(--ink); font-size:2.9rem; font-weight:700; line-height:1.2; }
+      .blog-header p { max-width:850px; margin:0 auto; color:var(--muted); font-size:1.05rem; line-height:1.9; }
+      .hero-flow { margin-top:28px; padding:18px 22px; border:1px solid rgba(40,111,155,.18); border-radius:14px; background:rgba(255,255,255,.78); color:var(--ink); font-weight:600; }
+      .blog-content { padding:70px 0; }
+      .blog-content h2 { margin:44px 0 18px; color:var(--ink); font-size:1.75rem; font-weight:700; }
+      .blog-content h3 { margin:30px 0 12px; color:var(--ink); font-size:1.2rem; font-weight:700; }
+      .blog-content p,.blog-content li,.blog-content td,.blog-content th { color:#434b57; font-size:1rem; line-height:1.9; }
+      .blog-content ul,.blog-content ol { padding-left:22px; }
+      .tag-list { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:28px; }
+      .tag-list span { padding:7px 13px; border-radius:999px; background:#eaf3f8; color:var(--accent-two); font-size:.9rem; font-weight:700; }
+      .highlight-box,.tip-box,.warning-box { margin:24px 0; padding:20px 22px; border-radius:12px; }
+      .highlight-box { border-left:4px solid var(--accent-two); background:var(--panel); }
+      .tip-box { border-left:4px solid #2f9b67; background:#eef8f4; }
+      .warning-box { border-left:4px solid var(--accent); background:#fff6eb; }
+      .code-block { overflow-x:auto; margin:22px 0; padding:18px 20px; border-radius:12px; background:var(--code); color:#f7fbff; font-family:monospace; font-size:.94rem; line-height:1.75; white-space:pre-wrap; }
+      code { padding:2px 6px; border-radius:6px; background:#eaf3f8; color:#176284; font-size:.95rem; }
+      table { width:100%; margin:24px 0; overflow:hidden; border:1px solid var(--line); border-collapse:collapse; border-radius:12px; }
+      th,td { padding:13px 15px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+      th { background:var(--panel); color:var(--ink); font-weight:700; }
+      tr:last-child td { border-bottom:0; }
+      .architecture { padding:24px; border:1px solid var(--line); border-radius:14px; background:var(--panel); text-align:center; font-weight:700; line-height:2.2; }
+      .blog-image { width:100%; margin-top:14px; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 30px rgba(29,44,64,.10); }
+      figure { margin:28px 0; }
+      figcaption { margin-top:10px; color:var(--muted); font-size:.9rem; line-height:1.6; text-align:center; }
+      .blog-footer-nav { margin-top:52px; }
+      .blog-footer-nav a { font-weight:600; text-decoration:none; }
+      @media (max-width:767px) { .blog-header{padding:105px 0 56px}.blog-header h1{font-size:2.25rem}.architecture{font-size:.9rem} }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-sm navbar-light">
+      <div class="container">
+        <a class="navbar-brand" href="index.html"><i class="uil uil-user"></i> Mashrur</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a href="index.html#about" class="nav-link"><span>About</span></a></li>
+            <li class="nav-item"><a href="index.html#project" class="nav-link"><span>Projects</span></a></li>
+            <li class="nav-item"><a href="index.html#blogs" class="nav-link"><span>Blogs</span></a></li>
+            <li class="nav-item"><a href="index.html#contact" class="nav-link"><span>Contact</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="blog-header text-center">
+      <div class="container"><div class="row"><div class="col-lg-10 mx-auto">
+        <span class="blog-badge">Python AWS Automation</span>
+        <h1>Automating an AWS EC2 Web Stack with Python and Boto3</h1>
+        <p>I built a Python automation project that creates a complete AWS web tier: an Amazon Linux EC2 instance, Apache website deployment, tightly scoped security groups, an Application Load Balancer, target health checks, deployment state tracking, and a cleanup workflow.</p>
+        <div class="hero-flow">Python + Boto3 → EC2 → Apache → Target Group → Application Load Balancer</div>
+      </div></div></div>
+    </section>
+
+    <section class="blog-content">
+      <div class="container"><div class="row"><article class="col-lg-10 mx-auto">
+        <div class="tag-list"><span>Python</span><span>Boto3</span><span>AWS</span><span>EC2</span><span>ALB</span><span>Infrastructure Automation</span></div>
+
+        <div class="highlight-box"><strong>Project goal:</strong> Replace a long sequence of manual AWS Console tasks with one repeatable Python command, verify that the deployed website is healthy, and retain enough state to remove every created resource safely.</div>
+
+        <h2>1. The Problem I Wanted to Solve</h2>
+        <p>Launching one EC2 instance manually is straightforward. Building a usable and reasonably secure web stack involves much more: selecting an AMI, finding the correct VPC and subnets, generating an SSH key, defining network rules, installing a web server, creating a load balancer, configuring a target group and listener, and waiting for the application to become healthy.</p>
+        <p>Repeating those steps by hand is slow and inconsistent. The purpose of this project was to treat the deployment as code. The script in <code>Blog 39_assets/aws_web_stack.py</code> uses the AWS SDK for Python to perform the entire workflow in a predictable order.</p>
+
+        <h2>2. Architecture</h2>
+        <div class="architecture">Internet → ALB Security Group (HTTP 80) → Application Load Balancer<br />→ EC2 Security Group (HTTP from ALB only) → Amazon Linux 2023 + Apache</div>
+        <p>The Application Load Balancer is deployed across default subnets in at least two Availability Zones. It accepts public HTTP traffic and forwards healthy requests to the EC2 instance. The instance does not accept web traffic directly from the internet; its HTTP rule trusts only the ALB security group. SSH is restricted to the public IP address detected when the script runs.</p>
+
+        <table>
+          <thead><tr><th>Resource</th><th>Purpose</th><th>Important configuration</th></tr></thead>
+          <tbody>
+            <tr><td>EC2 key pair</td><td>Administrative SSH access</td><td>Private key saved locally with owner-read-only permissions</td></tr>
+            <tr><td>ALB security group</td><td>Public entry point</td><td>TCP 80 from <code>0.0.0.0/0</code></td></tr>
+            <tr><td>EC2 security group</td><td>Protect the web server</td><td>TCP 22 from my IP; TCP 80 from the ALB group only</td></tr>
+            <tr><td>EC2 instance</td><td>Host the website</td><td>Amazon Linux 2023, <code>t2.micro</code>, Apache user data</td></tr>
+            <tr><td>Target group</td><td>Connect ALB to EC2</td><td>HTTP health check on <code>/</code>, success codes 200–399</td></tr>
+            <tr><td>Application Load Balancer</td><td>Receive and route requests</td><td>Internet-facing, IPv4, multiple Availability Zones</td></tr>
+            <tr><td>State file</td><td>Record resources for cleanup</td><td>Updated after each important creation step</td></tr>
+          </tbody>
+        </table>
+
+        <h2>3. Prerequisites and Local Setup</h2>
+        <p>The workstation needs Python 3, AWS credentials with permission to manage the required EC2 and Elastic Load Balancing resources, and network access to AWS, the public-IP service, and the website ZIP source.</p>
+        <div class="code-block">python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install boto3
+aws configure
+aws sts get-caller-identity</div>
+        <p>A virtual environment keeps Boto3 and its dependencies separate from global Python packages. <code>aws configure</code> stores the selected credentials and default settings, while the STS command confirms which AWS identity is active before resources are created.</p>
+
+        <figure>
+          <img class="blog-image" src="Blog 39_assets/1.png" alt="Terminal showing creation of a Python virtual environment, Boto3 installation, and AWS CLI configuration" loading="lazy" />
+          <figcaption>Preparing an isolated Python environment, installing Boto3, and configuring AWS credentials.</figcaption>
+        </figure>
+
+        <div class="warning-box"><strong>Security note:</strong> Use a dedicated IAM identity or role with least-privilege permissions. Never commit AWS credentials, the generated <code>.pem</code> private key, or a state file containing account and resource details to a public repository.</div>
+
+        <h2>4. Configuration and Dynamic Discovery</h2>
+        <p>The top of the script contains the deployment settings, including the AWS Region, project name, website ZIP location, extracted folder name, instance type, and ports. Resource names include a timestamp so repeated deployments do not collide.</p>
+        <div class="code-block">REGION = "us-east-1"
+PROJECT_NAME = "photo-folio"
+INSTANCE_TYPE = "t2.micro"
+SSH_PORT = 22
+HTTP_PORT = 80
+STATE_FILE = Path("deployment_state.json")</div>
+        <p>Instead of hard-coding account-specific infrastructure IDs, the program discovers them:</p>
+        <ul>
+          <li>It finds the default VPC in the selected Region.</li>
+          <li>It collects one default subnet per Availability Zone and verifies that at least two exist for the ALB.</li>
+          <li>It reads the latest Amazon Linux 2023 x86_64 AMI ID from the AWS Systems Manager public parameter.</li>
+          <li>It requests the current public IPv4 address and converts it to a single-host <code>/32</code> CIDR for SSH.</li>
+        </ul>
+        <p>This makes the automation more portable than copying IDs from one AWS account or Region.</p>
+
+        <h2>5. Creating the Key Pair Securely</h2>
+        <p>The script creates an RSA EC2 key pair through the API. AWS returns the private key material only once, so it is written immediately to a local PEM file and its permissions are restricted to the current user.</p>
+        <div class="code-block">key_response = ec2.create_key_pair(
+    KeyName=key_name,
+    KeyType="rsa",
+    KeyFormat="pem"
+)
+pem_path.write_text(key_response["KeyMaterial"], encoding="utf-8")
+os.chmod(pem_path, stat.S_IRUSR)</div>
+        <p>On Unix-like systems, this is equivalent to making the key readable only by its owner—an important requirement when using it with SSH.</p>
+
+        <h2>6. Security Groups and Traffic Boundaries</h2>
+        <p>Two security groups separate public traffic from instance traffic. The ALB group permits inbound HTTP from the internet. The EC2 group permits SSH only from the detected workstation IP and permits HTTP by referencing the ALB security group ID, rather than opening port 80 to every address.</p>
+        <div class="code-block">Public internet --TCP/80--> ALB security group
+Current public IP/32 --TCP/22--> EC2 security group
+ALB security group --TCP/80--> EC2 security group</div>
+        <div class="tip-box"><strong>Why the group reference matters:</strong> The web server accepts traffic based on the source security group. It remains protected even if load balancer addresses change.</div>
+
+        <h2>7. Launching and Bootstrapping EC2</h2>
+        <p>The script calls <code>run_instances</code> with the dynamically selected AMI, chosen instance type, key pair, EC2 security group, and one default subnet. It attaches Name and Project tags so the instance is easier to identify and manage.</p>
+        <p>A user-data script turns the fresh Amazon Linux instance into a web server automatically:</p>
+        <div class="code-block">dnf update -y
+dnf install -y httpd wget unzip
+systemctl enable --now httpd
+
+wget -O website.zip "WEBSITE_ZIP_URL"
+unzip -o website.zip -d website-extracted
+rm -rf /var/www/html/*
+cp -R "website-extracted/WEBSITE_FOLDER_NAME/." /var/www/html/
+chown -R apache:apache /var/www/html
+systemctl restart httpd</div>
+        <p>The website is downloaded, extracted, and copied to Apache's document root. The script then waits for both the <code>instance_running</code> and <code>instance_status_ok</code> waiters. A running state alone is not enough; the status check confirms that AWS sees both system and instance checks passing.</p>
+
+        <h2>8. Target Group, Load Balancer, and Listener</h2>
+        <p>After the instance is ready, the automation creates an HTTP target group in the same VPC. Health checks request <code>/</code> every 15 seconds, and responses from 200 through 399 count as successful. The internet-facing Application Load Balancer is then created across the discovered subnets.</p>
+        <p>Once AWS reports the ALB as available, the script registers the instance as a target and creates a port 80 listener whose default action forwards requests to the target group.</p>
+        <div class="code-block">Listener :80
+   └── forward action
+         └── target group :80
+               └── EC2 instance :80</div>
+
+        <h2>9. Verifying Target Health</h2>
+        <p>A successful API response only confirms resource creation; it does not prove that the website works. The <code>wait_for_target_healthy()</code> function polls target health for up to ten minutes. It logs transitions such as <code>initial</code> while registration is in progress and returns only when the target becomes <code>healthy</code>.</p>
+        <p>If the target becomes <code>unused</code> or <code>unavailable</code>, the program fails early with the AWS reason and description. If it never becomes healthy, it raises a timeout instead of incorrectly reporting success.</p>
+
+        <figure>
+          <img class="blog-image" src="Blog 39_assets/2.png" alt="Terminal output showing the Python automation creating AWS resources and reaching healthy target status" loading="lazy" />
+          <figcaption>The completed run: identity and environment discovery, nine provisioning stages, ALB availability, target health, and the final website URL.</figcaption>
+        </figure>
+
+        <h2>10. Deployment State and Recoverability</h2>
+        <p>Every created resource has a generated ID or ARN. The program writes those values to <code>deployment_state.json</code> as it progresses. Saving incrementally is important: if a later operation fails, the resources created earlier are still recorded and can be cleaned up.</p>
+        <div class="code-block">{
+  "region": "us-east-1",
+  "key_name": "generated-key-name",
+  "alb_security_group_id": "sg-...",
+  "instance_security_group_id": "sg-...",
+  "instance_id": "i-...",
+  "target_group_arn": "arn:aws:elasticloadbalancing:...",
+  "load_balancer_arn": "arn:aws:elasticloadbalancing:...",
+  "load_balancer_dns": "example.us-east-1.elb.amazonaws.com",
+  "listener_arn": "arn:aws:elasticloadbalancing:..."
+}</div>
+        <p>The real state file in the project contains deployment-specific values. Those identifiers are operational data and should be treated carefully rather than copied into source control.</p>
+
+        <h2>11. Running the Deployment</h2>
+        <div class="code-block">source .venv/bin/activate
+python3 "Blog 39_assets/aws_web_stack.py"</div>
+        <p>During execution, the program prints each provisioning stage. When the target becomes healthy, it displays the ALB website URL and the cleanup command. Opening the URL sends the request through the load balancer to Apache on EC2.</p>
+
+        <h2>12. Ordered Cleanup</h2>
+        <p>Cloud resources continue to incur cost until removed. The same script includes a cleanup mode that reads the state file and deletes resources in dependency-aware order:</p>
+        <div class="code-block">python3 "Blog 39_assets/aws_web_stack.py" --cleanup</div>
+        <ol>
+          <li>Delete the listener.</li>
+          <li>Delete the Application Load Balancer and wait for deletion.</li>
+          <li>Delete the target group.</li>
+          <li>Terminate the EC2 instance and wait for termination.</li>
+          <li>Delete the EC2 and ALB security groups.</li>
+          <li>Delete the AWS key pair and local PEM file.</li>
+          <li>Delete the deployment state file.</li>
+        </ol>
+        <p>The code retries target-group and security-group deletion because AWS dependencies can take time to disappear. Client errors are reported as cleanup warnings so one missing resource does not prevent attempts to remove the remaining stack.</p>
+
+        <h2>13. Error Handling and Troubleshooting</h2>
+        <table>
+          <thead><tr><th>Problem</th><th>Likely cause and check</th></tr></thead>
+          <tbody>
+            <tr><td>Credentials not found</td><td>Run <code>aws configure</code> or provide a valid role/profile, then verify with STS.</td></tr>
+            <tr><td>No default VPC</td><td>Create a default VPC or adapt the script to accept an existing VPC and subnet IDs.</td></tr>
+            <tr><td>Fewer than two subnets</td><td>An ALB requires enabled subnets in at least two Availability Zones.</td></tr>
+            <tr><td>Target remains unhealthy</td><td>Check EC2 system logs, user-data execution, Apache status, the health-check path, and security-group rules.</td></tr>
+            <tr><td>Website ZIP fails</td><td>Confirm the direct download URL, extracted directory name, and outbound internet access from EC2.</td></tr>
+            <tr><td>Security group will not delete</td><td>Wait for network interfaces and load-balancer dependencies to be released, then retry cleanup.</td></tr>
+            <tr><td>SSH stops working later</td><td>The ISP address may have changed; update the <code>/32</code> rule or redeploy from the current IP.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>14. Production Improvements</h2>
+        <p>This lab demonstrates the complete automation flow, but a production version should go further:</p>
+        <ul>
+          <li>Add HTTPS with an ACM certificate and redirect HTTP to HTTPS.</li>
+          <li>Place instances in private subnets and use AWS Systems Manager Session Manager instead of public SSH.</li>
+          <li>Use an Auto Scaling group with a launch template instead of a single instance.</li>
+          <li>Use an IAM instance profile for any AWS access required by the application.</li>
+          <li>Send logs and metrics to CloudWatch and create alarms for unhealthy targets.</li>
+          <li>Use a versioned artifact in S3 rather than downloading mutable website content from a third party.</li>
+          <li>Make creation idempotent, or move the long-term infrastructure definition to Terraform or AWS CloudFormation.</li>
+          <li>Add deletion protection, backups, DNS through Route 53, and AWS WAF where the workload requires them.</li>
+        </ul>
+
+        <h2>15. What I Learned</h2>
+        <p>This project connected Python programming with real AWS infrastructure. The most important lesson was that provisioning is only one part of automation. Good infrastructure automation also discovers its environment, applies security boundaries, waits for real readiness, records state, reports useful failures, and provides a dependable path to cleanup.</p>
+        <p>With a single command, the final program moves from AWS credentials to a healthy website behind an Application Load Balancer. More importantly, every major step is visible in code and can be reviewed, repeated, improved, and eventually integrated into a larger delivery pipeline.</p>
+
+        <div class="tip-box"><strong>Final result:</strong> A repeatable Python-driven AWS web-stack deployment with automatic EC2 bootstrapping, load-balanced access, health verification, resource tracking, and cleanup.</div>
+
+        <div class="blog-footer-nav d-flex justify-content-between flex-wrap">
+          <a href="blog38.html">← Previous Blog</a>
+          <a href="index.html#blogs">Back to all blogs</a>
+        </div>
+      </article></div></div>
+    </section>
+
+    <footer class="footer py-5"><div class="container"><div class="row"><div class="col-lg-12 col-12"><p class="copyright-text text-center">Copyright &copy; 2026 Mashrur Hossain Khan. All rights reserved.</p></div></div></div></footer>
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/Headroom.js"></script>
+    <script src="js/jQuery.headroom.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/smoothscroll.js"></script>
+    <script src="js/custom.js"></script>
+  </body>
+</html>

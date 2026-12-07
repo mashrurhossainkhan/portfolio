@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta
+      name="description"
+      content="A practical DevOps blog explaining a GitHub Actions CI/CD pipeline with Maven, Docker, Trivy, GitHub Secrets, and Amazon ECR."
+    />
+    <meta name="author" content="Mashrur Hossain Khan" />
+
+    <title>
+      Building a CI/CD Pipeline with GitHub Actions, Docker, Trivy and Amazon ECR
+      | Mashrur Hossain Khan
+    </title>
+
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/unicons.css" />
+    <link rel="stylesheet" href="css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
+    <link rel="stylesheet" href="css/tooplate-style.css" />
+
+    <style>
+      :root {
+        --ink: #203044;
+        --muted: #596575;
+        --line: #dce5ee;
+        --panel: #f7f9fc;
+        --accent: #176b8f;
+        --accent-2: #2f9b67;
+        --code-bg: #16202c;
+      }
+
+      .blog-header {
+        padding: 120px 0 68px;
+        background:
+          radial-gradient(circle at top left, rgba(23, 107, 143, 0.18), transparent 34%),
+          radial-gradient(circle at top right, rgba(47, 155, 103, 0.18), transparent 36%),
+          linear-gradient(180deg, #f8fbfd 0%, #edf3f8 100%);
+      }
+
+      .blog-badge {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(23, 107, 143, 0.1);
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .blog-header h1 {
+        font-size: 2.9rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        margin-bottom: 20px;
+      }
+
+      .blog-header p {
+        font-size: 1.05rem;
+        line-height: 1.9;
+        color: var(--muted);
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .hero-flow {
+        margin-top: 28px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        border: 1px solid rgba(23, 107, 143, 0.16);
+        background: rgba(255, 255, 255, 0.74);
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .blog-content {
+        padding: 70px 0;
+      }
+
+      .blog-content h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-top: 42px;
+        margin-bottom: 18px;
+        color: var(--ink);
+      }
+
+      .blog-content h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-top: 30px;
+        margin-bottom: 12px;
+        color: var(--ink);
+      }
+
+      .blog-content p,
+      .blog-content li,
+      .blog-content td,
+      .blog-content th {
+        font-size: 1rem;
+        line-height: 1.9;
+        color: #434b57;
+      }
+
+      .blog-content ul {
+        padding-left: 20px;
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .tag-list span {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: #e8f4f8;
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .highlight-box,
+      .tip-box,
+      .warning-box {
+        padding: 20px 22px;
+        border-radius: 12px;
+        margin: 24px 0;
+      }
+
+      .highlight-box {
+        background: var(--panel);
+        border-left: 4px solid var(--accent);
+      }
+
+      .tip-box {
+        background: #eef8f4;
+        border-left: 4px solid var(--accent-2);
+      }
+
+      .warning-box {
+        background: #fff7ea;
+        border-left: 4px solid #e88700;
+      }
+
+      .code-block {
+        background: var(--code-bg);
+        color: #f7fbff;
+        padding: 18px 20px;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 0.95rem;
+        line-height: 1.8;
+        overflow-x: auto;
+        margin: 22px 0;
+        white-space: pre-wrap;
+      }
+
+      code {
+        background: #e8f4f8;
+        color: var(--accent);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.95rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 13px 15px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--panel);
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .repo-link {
+        display: inline-block;
+        margin-top: 18px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .blog-footer-nav {
+        margin-top: 52px;
+      }
+
+      .blog-footer-nav a {
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      @media (max-width: 767px) {
+        .blog-header {
+          padding: 105px 0 56px;
+        }
+
+        .blog-header h1 {
+          font-size: 2.25rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-sm navbar-light">
+      <div class="container">
+        <a class="navbar-brand" href="index.html">
+          <i class="uil uil-user"></i> Mashrur
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+          <span class="navbar-toggler-icon"></span>
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item">
+              <a href="index.html#about" class="nav-link"><span>About</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="index.html#project" class="nav-link"
+                ><span>Projects</span></a
+              >
+            </li>
+            <li class="nav-item">
+              <a href="index.html#blogs" class="nav-link"><span>Blogs</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="index.html#contact" class="nav-link"
+                ><span>Contact</span></a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="blog-header text-center">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-10 mx-auto">
+            <span class="blog-badge">GitHub Actions CI/CD</span>
+            <h1>
+              Building a CI/CD Pipeline with GitHub Actions, Docker, Trivy and
+              Amazon ECR
+            </h1>
+            <p>
+              My practical learning from building a GitHub Actions workflow for
+              a Java Maven application, then extending it with pull request
+              checks, artifacts, permissions, Trivy security scanning, Docker
+              image builds, and Amazon ECR publishing.
+            </p>
+            <div class="hero-flow">
+              GitHub Actions -> Maven -> Tests -> Trivy -> Docker -> Amazon ECR
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-content">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-10 mx-auto">
+            <div class="tag-list">
+              <span>DevOps</span>
+              <span>GitHub Actions</span>
+              <span>CI/CD</span>
+              <span>Docker</span>
+              <span>AWS ECR</span>
+              <span>DevSecOps</span>
+            </div>
+
+            <div class="highlight-box">
+              <strong>Project goal:</strong> Automate the process of building,
+              testing, scanning, packaging, and publishing a Java application
+              using GitHub Actions.
+              <br />
+              <a
+                class="repo-link"
+                href="https://github.com/mashrurhossainkhan/action-profile"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View the GitHub repository
+              </a>
+            </div>
+
+            <h2>1. What I Built</h2>
+            <p>
+              The final workflow includes multiple jobs that run in a controlled
+              order. The pipeline builds the application, runs tests and code
+              quality checks, scans the source code for vulnerabilities, creates
+              artifacts, builds a Docker image, and pushes that image to Amazon
+              Elastic Container Registry.
+            </p>
+
+            <div class="code-block">Push to main / Pull Request / Manual Run / Schedule
+        ->
+Build Job
+        ->
+Testing Job + Security Scan Job
+        ->
+Build and Publish Docker Image
+        ->
+Amazon ECR</div>
+
+            <p>
+              This helped me understand how GitHub Actions can be used as a
+              complete CI/CD platform directly inside a GitHub repository.
+            </p>
+
+            <h2>2. GitHub Actions Basics</h2>
+            <p>
+              In GitHub Actions, a CI/CD pipeline is called a
+              <strong>workflow</strong>. The workflow is written in YAML format
+              and stored inside the repository under:
+            </p>
+
+            <div class="code-block">.github/workflows/main.yml</div>
+
+            <p>
+              A workflow is made of jobs, and each job contains steps. Each job
+              runs on a runner such as <code>ubuntu-latest</code>.
+            </p>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>GitHub Actions Term</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Workflow</td>
+                  <td>The full CI/CD pipeline.</td>
+                </tr>
+                <tr>
+                  <td>Job</td>
+                  <td>A group of steps, such as Build, Testing, or Security Scan.</td>
+                </tr>
+                <tr>
+                  <td>Step</td>
+                  <td>A single task inside a job.</td>
+                </tr>
+                <tr>
+                  <td>Runner</td>
+                  <td>The machine where the job runs.</td>
+                </tr>
+                <tr>
+                  <td>Action</td>
+                  <td>A reusable component from GitHub Marketplace.</td>
+                </tr>
+                <tr>
+                  <td>Trigger</td>
+                  <td>The event that starts the workflow.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>3. Workflow Triggers</h2>
+            <p>
+              I configured the workflow to run in multiple ways. This made the
+              pipeline more flexible and closer to a real-world setup.
+            </p>
+
+            <div class="code-block">on:
+  push:
+    branches: [ "main", "develop" ]
+
+  pull_request:
+    branches: [ "main", "develop" ]
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: "10 14 * * 1-5"</div>
+
+            <h3>Push Trigger</h3>
+            <p>
+              The <code>push</code> trigger runs the workflow whenever code is
+              pushed to selected branches such as <code>main</code> or
+              <code>develop</code>.
+            </p>
+
+            <h3>Pull Request Trigger</h3>
+            <p>
+              The <code>pull_request</code> trigger runs the workflow when a
+              branch is proposed to be merged into <code>main</code> or
+              <code>develop</code>. This is useful because the workflow can
+              check the new code before it enters the main branch.
+            </p>
+
+            <div class="code-block">Create feature/bugfix branch
+        ->
+Make code changes
+        ->
+Push branch
+        ->
+Create pull request to main
+        ->
+GitHub Actions runs checks
+        ->
+If checks pass, merge PR</div>
+
+            <h3>Manual Trigger</h3>
+            <p>
+              The <code>workflow_dispatch</code> trigger allows the workflow to
+              be run manually from the GitHub Actions tab.
+            </p>
+
+            <h3>Schedule Trigger</h3>
+            <p>
+              The <code>schedule</code> trigger runs the workflow at a fixed
+              time using cron syntax. In this workflow, the schedule runs Monday
+              to Friday at 14:10 UTC.
+            </p>
+
+            <h2>4. Passing Inputs to Actions</h2>
+            <p>
+              GitHub Actions can receive input values using the
+              <code>with</code> keyword. For example, the checkout action was
+              configured with <code>fetch-depth: 0</code>.
+            </p>
+
+            <div class="code-block">- name: Code checkout
+  uses: actions/checkout@v4
+  with:
+    fetch-depth: 0</div>
+
+            <p>
+              The checkout action normally downloads the source code. By setting
+              <code>fetch-depth: 0</code>, the workflow fetches the full Git
+              history, including previous commits and tags. This can be useful
+              for versioning, comparing commits, or tagging Docker images.
+            </p>
+
+            <h2>5. Repository Permissions</h2>
+            <p>
+              I also learned how to restrict repository permissions for the
+              workflow. By default, GitHub provides a token called
+              <code>GITHUB_TOKEN</code> to workflows. For a build-and-test
+              workflow, write permission is usually not needed.
+            </p>
+
+            <div class="code-block">permissions:
+  contents: read</div>
+
+            <p>
+              This means the workflow can read repository content but cannot
+              accidentally write to the repository. This is a safer
+              configuration, especially when running workflows on important
+              branches.
+            </p>
+
+            <h2>6. Build Job</h2>
+            <p>
+              The first main job in the workflow is the build job. It checks out
+              the code, builds the Maven project, and uploads the generated WAR
+              file as an artifact.
+            </p>
+
+            <div class="code-block">Build:
+  runs-on: ubuntu-latest
+  steps:
+    - name: Code checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Maven Build
+      run: mvn install
+
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: vprofile-app
+        path: target/*.war</div>
+
+            <p>
+              Since GitHub runners are temporary, anything created during the
+              job is deleted when the job ends. Uploading the WAR file as an
+              artifact allows it to be downloaded later from the workflow run.
+            </p>
+
+            <div class="tip-box">
+              <strong>Key learning:</strong> If a build creates important files,
+              upload them as artifacts before the runner is destroyed.
+            </div>
+
+            <h2>7. Conditions in Workflow Steps</h2>
+            <p>
+              I used conditions to control when specific steps should run. For
+              example, a failure notification step can run only when a previous
+              step fails.
+            </p>
+
+            <div class="code-block">- name: Notify if Build Fails
+  if: failure()
+  run: echo "Build job failed. Please check logs."</div>
+
+            <p>GitHub Actions also provides useful status functions like:</p>
+            <ul>
+              <li><code>success()</code> runs when previous steps succeeded.</li>
+              <li><code>failure()</code> runs when previous steps failed.</li>
+              <li><code>always()</code> runs regardless of success or failure.</li>
+            </ul>
+
+            <p>I also used branch-based conditions:</p>
+
+            <div class="code-block">- name: Run tests on main branch
+  if: github.ref == 'refs/heads/main'
+  run: mvn test</div>
+
+            <p>
+              This means the step runs only when the workflow is running on the
+              <code>main</code> branch.
+            </p>
+
+            <h2>8. Testing Job</h2>
+            <p>
+              The testing job waits for the build job using
+              <code>needs: Build</code>. This means the testing job starts only
+              after the build job completes successfully.
+            </p>
+
+            <div class="code-block">Testing:
+  runs-on: ubuntu-latest
+  needs: Build
+  steps:
+    - name: Code checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run tests on main branch
+      if: github.ref == 'refs/heads/main'
+      run: mvn test
+
+    - name: Checkstyle
+      if: github.ref == 'refs/heads/main'
+      run: mvn checkstyle:checkstyle</div>
+
+            <p>
+              Each job runs on a fresh runner, so the code must be checked out
+              again in every job. The <code>needs</code> keyword controls job
+              order, but it does not automatically share files between jobs.
+            </p>
+
+            <h2>9. Security Scan with Trivy</h2>
+            <p>
+              I added a security scan job using Trivy from Aqua Security. This
+              introduced DevSecOps concepts into the pipeline. The job scans the
+              source code and dependencies for vulnerabilities.
+            </p>
+
+            <div class="code-block">Security_Scan:
+  runs-on: ubuntu-latest
+  needs: Build
+  steps:
+    - name: Code checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run Trivy filesystem scan
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        scan-type: fs
+        scan-ref: .
+        format: json
+        exit-code: 0
+        vuln-type: os,library
+        output: trivy-results.json
+
+    - name: Upload Trivy scan results as artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: trivy-scan-results
+        path: trivy-results.json</div>
+
+            <p>
+              In this setup, <code>scan-type: fs</code> means Trivy scans the
+              filesystem, which is the checked-out project folder. The scan
+              output is stored in JSON format and uploaded as an artifact.
+            </p>
+
+            <div class="warning-box">
+              <strong>Note:</strong> I used <code>exit-code: 0</code>, so the
+              workflow does not fail even if vulnerabilities are found. This is
+              useful during learning or report-only mode. In stricter pipelines,
+              <code>exit-code: 1</code> can be used to fail the job when
+              vulnerabilities are found.
+            </div>
+
+            <h2>10. Docker and Amazon ECR Preparation</h2>
+            <p>
+              After build, test, and security scanning, I prepared the pipeline
+              to publish a Docker image to Amazon ECR. For this, I created an
+              ECR repository and an IAM user with ECR access.
+            </p>
+
+            <p>The AWS access keys were stored securely in GitHub Secrets:</p>
+            <ul>
+              <li><code>AWS_ACCESS_KEY_ID</code></li>
+              <li><code>AWS_SECRET_ACCESS_KEY</code></li>
+            </ul>
+
+            <p>The AWS region was stored as a GitHub variable:</p>
+            <ul>
+              <li><code>AWS_REGION</code></li>
+            </ul>
+
+            <p>
+              I also used the GitHub environment called
+              <code>production</code> so that the build-and-publish job could
+              access environment-level secrets and variables.
+            </p>
+
+            <div class="code-block">environment: production</div>
+
+            <h2>11. Updating the Dockerfile</h2>
+            <p>
+              The project already had a multi-stage Dockerfile. I updated it so
+              that the Docker build uses the source code already checked out by
+              GitHub Actions, instead of cloning the repository again inside the
+              Dockerfile.
+            </p>
+
+            <div class="code-block">COPY . /app
+WORKDIR /app
+RUN mvn install</div>
+
+            <p>
+              The Dockerfile builds the Maven application and then copies the
+              generated WAR file into a Tomcat image.
+            </p>
+
+            <div class="code-block">Stage 1: Maven image
+        ->
+Copy source code
+        ->
+Run mvn install
+        ->
+Generate WAR file
+
+Stage 2: Tomcat image
+        ->
+Copy WAR file into Tomcat
+        ->
+Final Docker image is created</div>
+
+            <h2>12. Build and Publish Job</h2>
+            <p>
+              The final job is responsible for building the Docker image,
+              tagging it, and pushing it to Amazon ECR.
+            </p>
+
+            <div class="code-block">BUILD_AND_PUBLISH:
+  name: BUILD_AND_PUBLISH
+  runs-on: ubuntu-latest
+  environment: production
+  needs: [Build, Testing, Security_Scan]
+  if: github.ref == 'refs/heads/main'
+  steps:
+    - name: Code checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ vars.AWS_REGION }}
+
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+
+    - name: Build, tag, and push image to Amazon ECR
+      id: build-image
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        IMAGE_TAG: ${{ github.sha }}
+      run: |
+        docker build -f Docker-files/app/multistage/Dockerfile -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+        docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG</div>
+
+            <p>
+              This job only runs on the <code>main</code> branch. It waits for
+              the build, testing, and security scan jobs to complete
+              successfully. Then it authenticates with AWS, logs in to ECR,
+              builds the Docker image, tags it with the GitHub commit SHA, and
+              pushes it to ECR.
+            </p>
+
+            <h2>13. Why Use Commit SHA as Docker Image Tag?</h2>
+            <p>The Docker image tag uses:</p>
+
+            <div class="code-block">IMAGE_TAG: ${{ github.sha }}</div>
+
+            <p>
+              This means each Docker image is tagged with the exact Git commit
+              ID that created it. This is useful for traceability.
+            </p>
+
+            <div class="tip-box">
+              <strong>Example:</strong> If a production issue happens, I can
+              check the ECR image tag and trace it back to the exact GitHub
+              commit.
+            </div>
+
+            <h2>14. Final Pipeline Flow</h2>
+            <p>The final workflow looks like this:</p>
+
+            <div class="code-block">Push to main
+        ->
+Build Job
+  - Checkout code
+  - Run mvn install
+  - Upload WAR artifact
+        ->
+Testing Job and Security Scan Job
+  - Run tests and Checkstyle
+  - Run Trivy scan
+  - Upload scan report
+        ->
+Build and Publish Job
+  - Configure AWS credentials
+  - Login to ECR
+  - Build Docker image
+  - Tag image with commit SHA
+  - Push image to Amazon ECR</div>
+
+            <h2>15. Issues I Faced and Fixed</h2>
+            <p>
+              During the hands-on work, I faced several common beginner issues
+              and fixed them one by one.
+            </p>
+
+            <h3>Wrong Workflow Folder</h3>
+            <p>At first, I accidentally created the workflow file under:</p>
+            <div class="code-block">.git/workflows/main.yml</div>
+            <p>But GitHub Actions only detects workflows from:</p>
+            <div class="code-block">.github/workflows/main.yml</div>
+            <p>
+              After moving the file to the correct folder, GitHub Actions
+              detected the workflow.
+            </p>
+
+            <h3>Invalid Action Version</h3>
+            <p>
+              The workflow failed when an action version could not be resolved.
+              This showed me that action versions must match actual available
+              releases. For example, Trivy action required a valid version tag.
+            </p>
+
+            <h3>Missing AWS Region</h3>
+            <p>
+              The AWS credentials step failed because <code>AWS_REGION</code>
+              was not available to the workflow. I fixed it by storing the
+              region as a GitHub variable and making sure the job could access
+              it.
+            </p>
+
+            <h3>AWS Credentials Not Loading</h3>
+            <p>
+              Another issue happened when the AWS secrets were created under the
+              wrong environment. The workflow was using
+              <code>environment: production</code>, but the secrets were not
+              stored under the <code>production</code> environment. After
+              correcting the environment and secret names, the workflow was able
+              to load AWS credentials properly.
+            </p>
+
+            <div class="warning-box">
+              <strong>Important lesson:</strong> Secret names, variable names,
+              environment names, AWS region, and ECR repository name must match
+              exactly.
+            </div>
+
+            <h2>16. Key Learnings</h2>
+            <ul>
+              <li>GitHub Actions workflows must be stored under <code>.github/workflows/</code>.</li>
+              <li><code>on:</code> defines workflow triggers such as push, pull request, manual run, and schedule.</li>
+              <li><code>needs:</code> controls job order.</li>
+              <li>Each job runs on a fresh runner, so checkout is needed in each job.</li>
+              <li><code>with:</code> is used to pass inputs to actions.</li>
+              <li><code>permissions: contents: read</code> reduces unnecessary repository write access.</li>
+              <li>Artifacts are used to save build outputs and scan reports.</li>
+              <li><code>if:</code> conditions control when jobs or steps should run.</li>
+              <li>Trivy can be added to introduce security scanning into the pipeline.</li>
+              <li>GitHub Secrets should be used for AWS access keys.</li>
+              <li>GitHub Variables can be used for non-sensitive values like AWS region.</li>
+              <li>Docker images can be tagged with the GitHub commit SHA for traceability.</li>
+              <li>Amazon ECR can be used to store Docker images for future deployment.</li>
+            </ul>
+
+            <h2>17. Final Outcome</h2>
+            <p>
+              At the end of this section, I had a working GitHub Actions CI/CD
+              workflow that could build a Java Maven application, run checks,
+              scan the source code, save artifacts, build a Docker image, and
+              push that image to Amazon ECR.
+            </p>
+
+            <p>
+              This section helped me understand how GitHub Actions can replace a
+              traditional Jenkins-style pipeline for many cloud-native projects.
+              It also showed me how CI/CD pipelines can be extended step by step
+              with security, Docker, cloud authentication, and artifact
+              management.
+            </p>
+
+            <div class="tip-box">
+              <strong>Final result:</strong> A complete GitHub Actions workflow
+              integrating Maven, Checkstyle, Trivy, Docker, GitHub Secrets, and
+              Amazon ECR.
+            </div>
+
+            <div class="blog-footer-nav">
+              <a href="blog.html">Back to Blogs</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer py-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12 mx-lg-auto col-md-12 col-12 text-center">
+            <p class="copyright-text">
+              Copyright &copy; 2026 Mashrur Hossain Khan. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/Headroom.js"></script>
+    <script src="js/jQuery.headroom.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/smoothscroll.js"></script>
+    <script src="js/custom.js"></script>
+  </body>
+</html>

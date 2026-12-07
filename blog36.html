@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta
+      name="description"
+      content="A practical DevOps blog explaining how a Jenkins CI pipeline was extended into Docker-based CI/CD with Amazon ECR image publishing and Amazon ECS deployment."
+    />
+    <meta name="author" content="Mashrur Hossain Khan" />
+
+    <title>
+      Extending Jenkins CI with Docker, Amazon ECR and Amazon ECS | Mashrur
+      Hossain Khan
+    </title>
+
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/unicons.css" />
+    <link rel="stylesheet" href="css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
+    <link rel="stylesheet" href="css/tooplate-style.css" />
+
+    <style>
+      :root {
+        --ink: #203044;
+        --muted: #596575;
+        --line: #dce5ee;
+        --panel: #f7f9fc;
+        --accent: #176b8f;
+        --accent-2: #2f9b67;
+        --code-bg: #16202c;
+      }
+
+      .blog-header {
+        padding: 120px 0 68px;
+        background:
+          radial-gradient(circle at top left, rgba(23, 107, 143, 0.18), transparent 34%),
+          radial-gradient(circle at top right, rgba(47, 155, 103, 0.18), transparent 36%),
+          linear-gradient(180deg, #f8fbfd 0%, #edf3f8 100%);
+      }
+
+      .blog-badge {
+        display: inline-block;
+        margin-bottom: 18px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(23, 107, 143, 0.1);
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .blog-header h1 {
+        font-size: 2.9rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--ink);
+        margin-bottom: 20px;
+      }
+
+      .blog-header p {
+        font-size: 1.05rem;
+        line-height: 1.9;
+        color: var(--muted);
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .hero-flow {
+        margin-top: 28px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        border: 1px solid rgba(23, 107, 143, 0.16);
+        background: rgba(255, 255, 255, 0.74);
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .blog-content {
+        padding: 70px 0;
+      }
+
+      .blog-content h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-top: 42px;
+        margin-bottom: 18px;
+        color: var(--ink);
+      }
+
+      .blog-content h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-top: 30px;
+        margin-bottom: 12px;
+        color: var(--ink);
+      }
+
+      .blog-content p,
+      .blog-content li {
+        font-size: 1rem;
+        line-height: 1.9;
+        color: #434b57;
+      }
+
+      .blog-content ul {
+        padding-left: 20px;
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .tag-list span {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: #e8f4f8;
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .highlight-box,
+      .tip-box,
+      .warning-box {
+        padding: 20px 22px;
+        border-radius: 12px;
+        margin: 24px 0;
+      }
+
+      .highlight-box {
+        background: var(--panel);
+        border-left: 4px solid var(--accent);
+      }
+
+      .tip-box {
+        background: #eef8f4;
+        border-left: 4px solid var(--accent-2);
+      }
+
+      .warning-box {
+        background: #fff7ea;
+        border-left: 4px solid #e88700;
+      }
+
+      .code-block {
+        background: var(--code-bg);
+        color: #f7fbff;
+        padding: 18px 20px;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 0.95rem;
+        line-height: 1.8;
+        overflow-x: auto;
+        margin: 22px 0;
+        white-space: pre-wrap;
+      }
+
+      .snapshot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+        margin: 28px 0 14px;
+      }
+
+      .snapshot-card {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 10px 28px rgba(18, 33, 53, 0.05);
+      }
+
+      .snapshot-card h3 {
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 1.02rem;
+      }
+
+      .blog-footer-nav {
+        margin-top: 52px;
+      }
+
+      .blog-footer-nav a {
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      @media (max-width: 767px) {
+        .blog-header {
+          padding: 105px 0 56px;
+        }
+
+        .blog-header h1 {
+          font-size: 2.25rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-sm navbar-light">
+      <div class="container">
+        <a class="navbar-brand" href="index.html">
+          <i class="uil uil-user"></i> Mashrur
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+          <span class="navbar-toggler-icon"></span>
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item">
+              <a href="index.html#about" class="nav-link"><span>About</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="index.html#project" class="nav-link"
+                ><span>Projects</span></a
+              >
+            </li>
+            <li class="nav-item">
+              <a href="index.html#blogs" class="nav-link"><span>Blogs</span></a>
+            </li>
+            <li class="nav-item">
+              <a href="index.html#contact" class="nav-link"
+                ><span>Contact</span></a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="blog-header text-center">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-10 mx-auto">
+            <span class="blog-badge">Docker CI/CD</span>
+            <h1>Extending Jenkins CI with Docker, Amazon ECR and Amazon ECS</h1>
+            <p>
+              My practical learning from extending a traditional Jenkins CI
+              pipeline into a Docker-based CI/CD workflow that builds an image,
+              pushes it to Amazon ECR, and deploys it on Amazon ECS.
+            </p>
+            <div class="hero-flow">
+              GitHub -> Jenkins -> Maven -> Docker Image -> Amazon ECR -> Amazon ECS
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-content">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-10 mx-auto">
+            <div class="tag-list">
+              <span>DevOps</span>
+              <span>Jenkins</span>
+              <span>Docker</span>
+              <span>Amazon ECR</span>
+              <span>Amazon ECS</span>
+              <span>CI/CD</span>
+            </div>
+
+            <h2>Introduction</h2>
+            <p>
+              After building a traditional Jenkins CI pipeline that produced a
+              <strong>.war</strong> artifact, I extended the project into a
+              Docker-based CI/CD pipeline. Instead of only publishing a WAR file
+              to Nexus, the new pipeline builds a Docker image, pushes it to
+              Amazon Elastic Container Registry, and deploys the containerized
+              application to Amazon ECS.
+            </p>
+
+            <p>
+              This project helped me understand how CI/CD changes when the
+              application is containerized and the deployable artifact becomes
+              a Docker image instead of only a WAR file.
+            </p>
+
+            <div class="highlight-box">
+              <strong>Simple idea:</strong> Jenkins still builds the WAR file,
+              but the Docker image becomes the deployable artifact. ECR stores
+              the image, and ECS runs it as a container.
+            </div>
+
+            <h2>From WAR Artifact to Docker Image</h2>
+            <p>In the previous CI pipeline, Jenkins produced this artifact:</p>
+
+            <div class="code-block">target/vprofile-v2.war</div>
+
+            <p>
+              That WAR file was uploaded to Nexus. In the Docker-based
+              pipeline, the WAR file is still created, but it becomes part of a
+              Docker image.
+            </p>
+
+            <div class="code-block">Maven builds WAR
+        ↓
+Docker image is built with the WAR inside
+        ↓
+Docker image is pushed to Amazon ECR
+        ↓
+Amazon ECS runs the container</div>
+
+            <p>
+              This is more suitable for modern cloud deployments because the
+              application and runtime environment are packaged together in the
+              same image.
+            </p>
+
+            <h2>Tools Used</h2>
+            <div class="snapshot-grid">
+              <div class="snapshot-card">
+                <h3>CI tools</h3>
+                <ul>
+                  <li>Jenkins</li>
+                  <li>Maven</li>
+                  <li>GitHub</li>
+                  <li>SonarQube</li>
+                </ul>
+              </div>
+              <div class="snapshot-card">
+                <h3>Container tools</h3>
+                <ul>
+                  <li>Docker Engine</li>
+                  <li>Docker Pipeline plugin</li>
+                  <li>Dockerfile</li>
+                  <li>Image tags</li>
+                </ul>
+              </div>
+              <div class="snapshot-card">
+                <h3>AWS tools</h3>
+                <ul>
+                  <li>Amazon ECR</li>
+                  <li>Amazon ECS</li>
+                  <li>AWS CLI</li>
+                  <li>Pipeline AWS Steps plugin</li>
+                </ul>
+              </div>
+            </div>
+
+            <h2>Why Docker?</h2>
+            <p>
+              Docker allows an application and its runtime environment to be
+              packaged together. Instead of manually installing Java, Tomcat,
+              copying WAR files, and configuring the server, Docker packages
+              everything into an image.
+            </p>
+
+            <div class="code-block">FROM tomcat
+COPY target/vprofile-v2.war /usr/local/tomcat/webapps/ROOT.war</div>
+
+            <p>
+              The final image contains both Tomcat and the application. This
+              makes deployment more consistent because the same image can run
+              in different environments.
+            </p>
+
+            <h2>Installing Docker on Jenkins</h2>
+            <p>
+              To build Docker images from Jenkins, Docker Engine must be
+              installed on the Jenkins server. The Docker plugin alone is not
+              enough because the actual Docker commands require Docker Engine.
+            </p>
+
+            <div class="code-block">sudo apt update
+sudo apt install docker.io -y
+sudo usermod -aG docker jenkins
+sudo reboot</div>
+
+            <p>
+              This was necessary because Jenkins jobs run as the
+              <strong>jenkins</strong> Linux user. Without this permission,
+              Jenkins may fail with Docker socket permission errors.
+            </p>
+
+            <h2>Amazon ECR</h2>
+            <p>
+              Amazon ECR, or Elastic Container Registry, is AWS's Docker image
+              registry. In this project, I created an ECR repository named:
+            </p>
+
+            <div class="code-block">vprofileappimg</div>
+
+            <p>The image URI followed this format:</p>
+
+            <div class="code-block">AWS_ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/vprofileappimg</div>
+
+            <p>Example:</p>
+
+            <div class="code-block">123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/vprofileappimg</div>
+
+            <h2>Jenkins Environment Variables</h2>
+            <p>
+              The Docker pipeline used environment variables for ECR
+              configuration and AWS authentication.
+            </p>
+
+            <div class="code-block">environment {
+    registryCredential = 'ecr:ap-southeast-2:awscreds'
+    appRegistry = "123456789012.dkr.ecr.ap-southeast-2.amazonaws.com/vprofileappimg"
+    vprofileRegistry = "https://123456789012.dkr.ecr.ap-southeast-2.amazonaws.com"
+}</div>
+
+            <p>
+              The first variable tells Jenkins how to authenticate with ECR,
+              the second variable is the full image repository path, and the
+              third variable is the registry URL used when logging in.
+            </p>
+
+            <h2>Building the Docker Image</h2>
+            <p>
+              The pipeline builds the Docker image using the Docker Pipeline
+              plugin. The image is tagged with the Jenkins build number so each
+              build can be tracked.
+            </p>
+
+            <div class="code-block">stage('Build App Image') {
+    steps {
+        script {
+            dockerImage = docker.build(appRegistry + ":$BUILD_NUMBER", "./Docker-files/app/multistage/")
+        }
+    }
+}</div>
+
+            <div class="tip-box">
+              Using build numbers as tags helps show which Jenkins build
+              created which Docker image.
+            </div>
+
+            <h2>Uploading the Docker Image to ECR</h2>
+            <p>
+              After building the image, Jenkins logs in to ECR and pushes the
+              Docker image. The pipeline pushes both the build number tag and
+              the <strong>latest</strong> tag.
+            </p>
+
+            <div class="code-block">stage('Upload App Image') {
+    steps {
+        script {
+            docker.withRegistry(vprofileRegistry, registryCredential) {
+                dockerImage.push("$BUILD_NUMBER")
+                dockerImage.push('latest')
+            }
+        }
+    }
+}</div>
+
+            <p>
+              The build number tag is useful for version tracking. The
+              <strong>latest</strong> tag is useful for simple ECS deployments
+              where the service pulls the newest image.
+            </p>
+
+            <h2>Docker Image Cleanup</h2>
+            <p>
+              Docker images can quickly consume disk space on Jenkins. To avoid
+              disk issues, I added a cleanup stage after images were pushed to
+              ECR.
+            </p>
+
+            <div class="code-block">stage('Remove container images') {
+    steps {
+        sh 'docker rmi -f $(docker images -a -q) || true'
+    }
+}</div>
+
+            <h2>Deploying to Amazon ECS</h2>
+            <p>
+              Amazon ECS, or Elastic Container Service, is used to run Docker
+              containers on AWS. After Jenkins pushes the image to ECR, it can
+              tell ECS to redeploy the service.
+            </p>
+
+            <div class="code-block">Jenkins pushes Docker image to ECR
+        ↓
+Jenkins tells ECS to redeploy
+        ↓
+ECS pulls latest image from ECR
+        ↓
+ECS starts a new container/task</div>
+
+            <p>The ECS-related environment variables were:</p>
+
+            <div class="code-block">cluster = "vprofile"
+service = "vproappservice"</div>
+
+            <p>The deployment stage used AWS CLI through Jenkins:</p>
+
+            <div class="code-block">stage('Deploy to ECS') {
+    steps {
+        withAWS(credentials: 'awscreds', region: 'ap-southeast-2') {
+            sh 'aws ecs update-service --cluster $cluster --service $service --force-new-deployment'
+        }
+    }
+}</div>
+
+            <h2>Why Use --force-new-deployment?</h2>
+            <p>
+              The pipeline pushes a new image with the latest tag. However, ECS
+              may continue running the old task unless a new deployment is
+              triggered.
+            </p>
+
+            <div class="code-block">aws ecs update-service --force-new-deployment</div>
+
+            <p>This tells ECS to:</p>
+
+            <div class="code-block">Stop the old task
+Pull the latest image from ECR
+Start a new task</div>
+
+            <h2>Better Production Approach</h2>
+            <p>
+              The simple latest-tag approach works for practice, but a better
+              production approach is to deploy an exact image tag through a new
+              ECS task definition revision.
+            </p>
+
+            <div class="code-block">Build image with unique tag
+Update ECS task definition with that exact image tag
+Register a new task definition revision
+Update ECS service to use the new revision</div>
+
+            <div class="warning-box">
+              Using only latest is simple, but it can make it harder to know
+              exactly which image version is running.
+            </div>
+
+            <h2>Full Docker CI/CD Flow</h2>
+            <div class="code-block">Fetch code from GitHub
+        ↓
+Build with Maven
+        ↓
+Run unit tests
+        ↓
+Run Checkstyle
+        ↓
+Run SonarQube analysis
+        ↓
+Check Quality Gate
+        ↓
+Build Docker image
+        ↓
+Push Docker image to ECR
+        ↓
+Deploy to ECS
+        ↓
+Clean local Docker images</div>
+
+            <h2>Challenges I Faced</h2>
+            <p>
+              One of the main challenges was low disk space on Jenkins. Docker
+              images, Maven dependencies, Jenkins workspaces, and logs can
+              quickly fill a small EC2 volume.
+            </p>
+
+            <div class="code-block">sudo rm -rf /var/lib/jenkins/workspace/*
+sudo rm -rf /var/lib/jenkins/.m2/repository/*
+sudo docker system prune -af
+sudo apt clean
+sudo journalctl --vacuum-time=1d</div>
+
+            <p>
+              Another challenge was making sure Jenkins had the correct AWS
+              credentials and IAM permissions. The Jenkins IAM user needed ECR
+              permissions for image push and ECS permissions for deployment.
+            </p>
+
+            <h2>Key Learnings</h2>
+            <ul>
+              <li>How Docker changes the CI/CD workflow.</li>
+              <li>How to install Docker on Jenkins.</li>
+              <li>How to build Docker images from Jenkins pipelines.</li>
+              <li>How to push Docker images to Amazon ECR.</li>
+              <li>How to use AWS credentials inside Jenkins.</li>
+              <li>How to trigger ECS deployment from Jenkins.</li>
+              <li>How ECS pulls images from ECR.</li>
+              <li>Why cleanup stages are important in Docker pipelines.</li>
+            </ul>
+
+            <h2>Conclusion</h2>
+            <p>
+              This project helped me understand how Jenkins can be used not
+              only for traditional CI, but also for Docker-based CI/CD. The key
+              difference was that the Docker image became the deployable
+              artifact.
+            </p>
+
+            <div class="tip-box">
+              <strong>Key takeaway:</strong> instead of deploying a WAR file
+              manually, Jenkins built a Docker image, pushed it to ECR, and
+              triggered ECS to run the latest container.
+            </div>
+
+            <div class="blog-footer-nav">
+              <a href="blog.html">Back to Blogs</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer py-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12 mx-lg-auto col-md-12 col-12 text-center">
+            <p class="copyright-text">
+              Copyright &copy; 2026 Mashrur Hossain Khan. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/Headroom.js"></script>
+    <script src="js/jQuery.headroom.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/smoothscroll.js"></script>
+    <script src="js/custom.js"></script>
+  </body>
+</html>

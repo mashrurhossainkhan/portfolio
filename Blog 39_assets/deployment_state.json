@@ -1,0 +1,25 @@
+{
+  "region": "us-east-1",
+  "project_name": "photo-folio",
+  "key_name": "photo-folio-202608051503-key",
+  "pem_path": "photo-folio-202608051503-key.pem",
+  "vpc_id": "vpc-028956494d52acd91",
+  "subnet_ids": [
+    "subnet-017334e7c9afb9d91",
+    "subnet-0242e606064bb065f",
+    "subnet-09c68747b7e1f48ec",
+    "subnet-02b9ab2a9df1fdc0d",
+    "subnet-00e312d795eb410b6",
+    "subnet-06890eefae0a78d05"
+  ],
+  "instance_subnet_id": "subnet-017334e7c9afb9d91",
+  "ami_id": "ami-07a5b367e8dc8bd92",
+  "my_ip_cidr": "115.70.61.18/32",
+  "alb_security_group_id": "sg-03182dce530169cd8",
+  "instance_security_group_id": "sg-0740b2ccc0341578f",
+  "instance_id": "i-0b4516e995b19c255",
+  "target_group_arn": "arn:aws:elasticloadbalancing:us-east-1:637423522179:targetgroup/photo-folio-202608051503-tg/e691dfbc4b134af4",
+  "load_balancer_arn": "arn:aws:elasticloadbalancing:us-east-1:637423522179:loadbalancer/app/photo-folio-202608051503-alb/e4ad802dc8f9b5f8",
+  "load_balancer_dns": "photo-folio-202608051503-alb-1644548350.us-east-1.elb.amazonaws.com",
+  "listener_arn": "arn:aws:elasticloadbalancing:us-east-1:637423522179:listener/app/photo-folio-202608051503-alb/e4ad802dc8f9b5f8/1a3c13e8d9fd836c"
+}

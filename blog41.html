@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A walkthrough of the White Villas integration that maps Guesty webhook events to HubSpot deals, contacts, property records, and notes." />
+    <meta name="author" content="Mashrur Hossain Khan" />
+    <title>Guesty to HubSpot Integration | Mashrur Hossain Khan</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/unicons.css" />
+    <link rel="stylesheet" href="css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
+    <link rel="stylesheet" href="css/tooplate-style.css" />
+
+    <style>
+      :root { --ink:#1d2c40; --muted:#596575; --line:#dbe4ed; --panel:#f6f9fc; --accent:#c65d18; --accent-two:#286f9b; --code:#15202c; }
+      .blog-header { padding:120px 0 68px; background:radial-gradient(circle at top left,rgba(198,93,24,.17),transparent 34%),radial-gradient(circle at top right,rgba(40,111,155,.18),transparent 36%),linear-gradient(180deg,#fafcfe 0%,#edf3f8 100%); }
+      .blog-badge { display:inline-block; margin-bottom:18px; padding:8px 14px; border-radius:999px; background:rgba(198,93,24,.11); color:var(--accent); font-size:.9rem; font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
+      .blog-header h1 { margin-bottom:20px; color:var(--ink); font-size:2.9rem; font-weight:700; line-height:1.2; }
+      .blog-header p { max-width:850px; margin:0 auto; color:var(--muted); font-size:1.05rem; line-height:1.9; }
+      .blog-content { padding:70px 0; }
+      .blog-content h2 { margin:44px 0 18px; color:var(--ink); font-size:1.75rem; font-weight:700; }
+      .blog-content p,.blog-content li,.blog-content td,.blog-content th { color:#434b57; font-size:1rem; line-height:1.9; }
+      table { width:100%; margin:24px 0; overflow:hidden; border:1px solid var(--line); border-collapse:collapse; border-radius:12px; }
+      th,td { padding:13px 15px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+      th { background:var(--panel); color:var(--ink); font-weight:700; }
+      tr:last-child td { border-bottom:0; }
+      .blog-image { width:100%; margin-top:14px; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 30px rgba(29,44,64,.10); }
+      figure { margin:28px 0; }
+      figcaption { margin-top:10px; color:var(--muted); font-size:.9rem; line-height:1.6; text-align:center; }
+      .blog-footer-nav { margin-top:52px; }
+      .blog-footer-nav a { font-weight:600; text-decoration:none; }
+      @media (max-width:767px) { .blog-header{padding:105px 0 56px}.blog-header h1{font-size:2.25rem} }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-sm navbar-light">
+      <div class="container">
+        <a class="navbar-brand" href="index.html"><i class="uil uil-user"></i> Mashrur</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a href="index.html#about" class="nav-link"><span>About</span></a></li>
+            <li class="nav-item"><a href="index.html#project" class="nav-link"><span>Projects</span></a></li>
+            <li class="nav-item"><a href="index.html#blogs" class="nav-link"><span>Blogs</span></a></li>
+            <li class="nav-item"><a href="index.html#contact" class="nav-link"><span>Contact</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <header class="blog-header text-center">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-10 mx-auto">
+              <span class="blog-badge">CRM Integration</span>
+              <h1>Guesty to HubSpot Integration</h1>
+              <p>
+                How White Villas brings reservations, guest profiles, property
+                listings, and conversations into one CRM using Guesty webhooks.
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="blog-content">
+        <div class="container">
+          <div class="row">
+            <article class="col-lg-10 mx-auto">
+              <h2>Why connect the two systems?</h2>
+              <p>
+                A booking gives the guest team several things to keep track of.
+                They need to know who is staying, which villa they booked, whether
+                the reservation changed, and what the guest already asked about.
+                Putting those details on related CRM records makes them available
+                when someone opens a deal or prepares a follow-up.
+              </p>
+
+              <h2>What each webhook updates</h2>
+              <p>
+                Guesty sends webhooks when reservations, guests, or listings are
+                created or updated, and when reservation messages are sent or
+                received. The integration maps that data to the relevant HubSpot
+                record and links it to the rest of the booking.
+              </p>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Guesty data</th>
+                      <th scope="col">HubSpot record</th>
+                      <th scope="col">What the team sees</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Reservation</th>
+                      <td>Deal</td>
+                      <td>A booking in the reservation pipeline that can be updated using the Guesty reservation ID.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Guest</th>
+                      <td>Contact</td>
+                      <td>A guest profile that can be updated using the Guesty guest ID.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Listing</th>
+                      <td>Property custom object</td>
+                      <td>A villa record linked to the contacts and deals associated with it.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Reservation message</th>
+                      <td>Note</td>
+                      <td>Conversation history attached to the relevant deal and contact.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <figure>
+                <a href="images/Final_guesty_to_hubspot.png">
+                  <img
+                    src="images/Final_guesty_to_hubspot.png"
+                    class="blog-image img-fluid"
+                    width="1640"
+                    height="992"
+                    loading="lazy"
+                    alt="View the full-size diagram of Guesty webhook events and their HubSpot record associations"
+                  />
+                </a>
+                <figcaption>
+                  Guesty events and the HubSpot records they update. Select the diagram to enlarge it.
+                </figcaption>
+              </figure>
+
+              <h2>Follow a reservation through HubSpot</h2>
+              <p>
+                When a guest books a villa, Guesty sends a reservation event and
+                the integration creates a deal. That deal is associated with the
+                guest’s contact and the villa’s property record. If the guest
+                changes their booking, the reservation ID lets the integration
+                find and update the existing deal. When the guest sends a
+                message, a note linked to the contact and deal gives the team
+                context for their reply.
+              </p>
+
+              <h2>What to verify before enabling follow-ups</h2>
+              <p>
+                Start with a test booking and check the deal, contact, and
+                property associations. Change the booking and confirm that the
+                same deal is updated. Send a test message and check that its
+                note appears on both the deal and the contact. Replay a test event
+                to check for duplicate records, and test what happens when a
+                message arrives before the related deal is available.
+              </p>
+              <p>
+                Once those checks pass, booking data and conversation history
+                can support CRM workflows such as reminders and guest follow-ups.
+              </p>
+
+              <nav class="blog-footer-nav d-flex justify-content-between flex-wrap" aria-label="Blog navigation">
+                <a href="blog40.html">← Previous Blog</a>
+                <a href="blog.html">Back to All Blogs</a>
+              </nav>
+            </article>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer py-5">
+      <div class="container">
+        <p class="copyright-text text-center">
+          Copyright &copy; 2026 Mashrur Hossain Khan. All rights reserved.
+        </p>
+      </div>
+    </footer>
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/Headroom.js"></script>
+    <script src="js/jQuery.headroom.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/smoothscroll.js"></script>
+    <script src="js/custom.js"></script>
+  </body>
+</html>
