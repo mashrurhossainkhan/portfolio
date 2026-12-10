@@ -1,0 +1,205 @@
+/* Shared article theme. Page-specific styles still handle diagrams and layouts. */
+.article-page {
+  --bg: var(--paper);
+  --card: var(--surface);
+  --text: var(--ink);
+  --heading: var(--ink);
+  --accent: var(--green);
+  --accent-two: var(--green);
+  --accent2: var(--green);
+  --accent-soft: var(--tint);
+  --panel: var(--tint);
+  --soft: var(--tint);
+  --border: var(--line);
+  --code: #19291f;
+  --code-bg: var(--code);
+  --code-text: #f2f7ef;
+  --shadow: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.article-page a:hover { color: var(--green); }
+.article-page .button.primary:hover,
+.article-page .button.nav-contact:hover { color: #fff; }
+.article-page .brand { letter-spacing: normal; }
+.article-page .brand .monogram { color: var(--lime); }
+.article-page .site-footer { padding: 0; text-align: start; }
+.article-page .site-nav .button { transition: none; transform: none; }
+
+.article-main {
+  width: min(calc(100% - 2 * var(--gutter)), 108rem);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 4vw, 4rem);
+}
+
+.article-main .container {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.article-main .row { margin-inline: 0; }
+.article-main .row > [class*="col-"] {
+  flex: 0 0 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.article-main .article-hero {
+  display: block;
+  margin: 0 0 clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.35rem, 5vw, 4.75rem);
+  border: 0;
+  border-radius: 1rem;
+  background: var(--tint);
+  box-shadow: none;
+  text-align: start !important;
+}
+
+.article-main .article-hero > .container { max-width: none; }
+.article-main .article-hero h1 {
+  max-width: 23ch;
+  margin-block: .25rem 1rem;
+  color: var(--ink);
+  font-size: clamp(2.2rem, 5vw, 5.5rem);
+  font-weight: 750;
+  letter-spacing: -.065em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.article-main .article-hero p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.23rem);
+  line-height: 1.55;
+}
+
+.article-main .blog-content { padding: 0; }
+.article-main .blog-card,
+.article-main .article-card,
+.article-main .card,
+.article-main .hero-panel,
+.article-main .snapshot-card,
+.article-main .lab-step,
+.article-main .workflow-step,
+.article-main .takeaway-item {
+  min-width: 0;
+  height: auto;
+  border-color: var(--line);
+  border-radius: .8rem;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.article-main .article-card { display: block; }
+.article-main .article-card,
+.article-main .blog-card { padding: clamp(1rem, 3vw, 2rem); }
+.article-main .card { padding: clamp(1rem, 2.5vw, 1.65rem); }
+
+.article-main h2 {
+  margin: 2.25rem 0 .85rem;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: clamp(1.55rem, 2.3vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.article-main h3 {
+  margin: 1.4rem 0 .55rem;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  line-height: 1.2;
+}
+.article-main :is(.card, .blog-content, .hero-panel) > :is(h2, h3):first-child { margin-top: 0; }
+.article-main :is(p, ul, ol, blockquote) { margin-block: 0 .9rem; }
+.article-main :is(p, li, figcaption) {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.article-main :is(ul, ol) { padding-inline-start: 1.4rem; }
+.article-main a { color: var(--green); text-decoration: underline; }
+.article-main :is(.button, .custom-btn, .back-link, .back, .blog-footer-nav a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--green);
+  border-radius: .5rem;
+  box-shadow: none;
+  background: var(--surface);
+  color: var(--green);
+  font-size: .92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.article-main :is(.button.primary, .custom-btn-bg) { background: var(--green); color: #fff; }
+.article-main :is(.button, .custom-btn, .back-link, .back, .blog-footer-nav a):hover { background: var(--tint); color: var(--green); }
+.article-main .blog-footer-nav { display: flex; flex-wrap: wrap; gap: .75rem; }
+.article-main .article-jumps { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; }
+
+.article-main :is(.blog-badge, .blog-tag, .tag-list span, .pill, .flow-pill, .step-label, .tool-icon, .number, .step-index) {
+  border-color: var(--line);
+  background: var(--lime);
+  color: var(--ink);
+}
+.article-main :is(.highlight, .gradient-text) { background: none; color: var(--green); }
+.article-main :is(.hero-flow, .architecture, .mini-step, .highlight-box, .tip-box, .blog-note, .blog-tip, .note, .tip, .callout, blockquote) {
+  border-color: var(--line);
+  background: var(--tint);
+  color: var(--ink);
+}
+.article-main :is(.warning-box, .warning) { border-color: #b97a34; background: #fff3df; color: var(--ink); }
+.article-main .hero-flow { margin-top: 1rem; }
+.article-main .table-responsive { max-width: 100%; overflow-x: auto; }
+.article-main table { width: 100%; }
+.article-main :is(th, td) {
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.article-main th { background: var(--tint); }
+.article-main :is(pre, .code-block, .blog-code) {
+  max-width: 100%;
+  margin-block: 1rem;
+  padding: 1rem;
+  overflow-x: auto;
+  border-color: var(--line);
+  border-radius: .65rem;
+  background: var(--code);
+  color: var(--code-text);
+  font: .9rem/1.65 "SFMono-Regular", Consolas, monospace;
+  white-space: pre;
+}
+.article-main :is(pre, .code-block, .blog-code) :is(code, pre) {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.article-main :not(pre) > code {
+  border-radius: .25rem;
+  overflow-wrap: anywhere;
+}
+.article-main figure { max-width: 100%; }
+.article-main img { height: auto; max-width: 100%; }
+.article-main .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.article-main .hero-grid { display: grid; gap: var(--gap); }
+.article-main :is(.hero-grid, .workflow-step) > * { min-width: 0; }
+.article-main .hero-actions { margin-top: 1.25rem; }
+
+@media (max-width: 44rem) {
+  .article-main .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .article-page .site-nav .button { min-height: 2.75rem; }
+}

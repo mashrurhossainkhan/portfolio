@@ -8,10 +8,6 @@
     <title>Automating an AWS EC2 Web Stack with Python and Boto3 | Mashrur Hossain Khan</title>
 
     <link rel="stylesheet" href="css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/unicons.css" />
-    <link rel="stylesheet" href="css/owl.carousel.min.css" />
-    <link rel="stylesheet" href="css/owl.theme.default.min.css" />
-    <link rel="stylesheet" href="css/tooplate-style.css" />
 
     <style>
       :root { --ink:#1d2c40; --muted:#596575; --line:#dbe4ed; --panel:#f6f9fc; --accent:#c65d18; --accent-two:#286f9b; --code:#15202c; }
@@ -45,27 +41,28 @@
       .blog-footer-nav a { font-weight:600; text-decoration:none; }
       @media (max-width:767px) { .blog-header{padding:105px 0 56px}.blog-header h1{font-size:2.25rem}.architecture{font-size:.9rem} }
     </style>
+    <link rel="stylesheet" href="css/homepage.css">
+    <link rel="stylesheet" href="css/blog-article.css">
   </head>
+<body class="article-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html#about"><span class="monogram" aria-hidden="true">MK</span> Mashrur Khan</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html#about">About</a>
+        <a href="index.html#project">Projects</a>
+        <a href="index.html#skills">Skills</a>
+        <a href="index.html#resume">Résumé</a>
+        <a href="blog.html">Writing</a>
+        <a class="button nav-contact" href="index.html#contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
 
-  <body>
-    <nav class="navbar navbar-expand-sm navbar-light">
-      <div class="container">
-        <a class="navbar-brand" href="index.html"><i class="uil uil-user"></i> Mashrur</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span><span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav mx-auto">
-            <li class="nav-item"><a href="index.html#about" class="nav-link"><span>About</span></a></li>
-            <li class="nav-item"><a href="index.html#project" class="nav-link"><span>Projects</span></a></li>
-            <li class="nav-item"><a href="index.html#blogs" class="nav-link"><span>Blogs</span></a></li>
-            <li class="nav-item"><a href="index.html#contact" class="nav-link"><span>Contact</span></a></li>
-          </ul>
-        </div>
-      </div>
-    </nav>
 
-    <section class="blog-header text-center">
+  <main class="article-main" id="main">
+    <section class="article-hero blog-header text-center">
       <div class="container"><div class="row"><div class="col-lg-10 mx-auto">
         <span class="blog-badge">Python AWS Automation</span>
         <h1>Automating an AWS EC2 Web Stack with Python and Boto3</h1>
@@ -88,7 +85,7 @@
         <div class="architecture">Internet → ALB Security Group (HTTP 80) → Application Load Balancer<br />→ EC2 Security Group (HTTP from ALB only) → Amazon Linux 2023 + Apache</div>
         <p>The Application Load Balancer is deployed across default subnets in at least two Availability Zones. It accepts public HTTP traffic and forwards healthy requests to the EC2 instance. The instance does not accept web traffic directly from the internet; its HTTP rule trusts only the ALB security group. SSH is restricted to the public IP address detected when the script runs.</p>
 
-        <table>
+        <div class="table-responsive"><table>
           <thead><tr><th>Resource</th><th>Purpose</th><th>Important configuration</th></tr></thead>
           <tbody>
             <tr><td>EC2 key pair</td><td>Administrative SSH access</td><td>Private key saved locally with owner-read-only permissions</td></tr>
@@ -99,7 +96,7 @@
             <tr><td>Application Load Balancer</td><td>Receive and route requests</td><td>Internet-facing, IPv4, multiple Availability Zones</td></tr>
             <tr><td>State file</td><td>Record resources for cleanup</td><td>Updated after each important creation step</td></tr>
           </tbody>
-        </table>
+        </table></div>
 
         <h2>3. Prerequisites and Local Setup</h2>
         <p>The workstation needs Python 3, AWS credentials with permission to manage the required EC2 and Elastic Load Balancing resources, and network access to AWS, the public-IP service, and the website ZIP source.</p>
@@ -219,7 +216,7 @@ python3 "Blog 39_assets/aws_web_stack.py"</div>
         <p>The code retries target-group and security-group deletion because AWS dependencies can take time to disappear. Client errors are reported as cleanup warnings so one missing resource does not prevent attempts to remove the remaining stack.</p>
 
         <h2>13. Error Handling and Troubleshooting</h2>
-        <table>
+        <div class="table-responsive"><table>
           <thead><tr><th>Problem</th><th>Likely cause and check</th></tr></thead>
           <tbody>
             <tr><td>Credentials not found</td><td>Run <code>aws configure</code> or provide a valid role/profile, then verify with STS.</td></tr>
@@ -230,7 +227,7 @@ python3 "Blog 39_assets/aws_web_stack.py"</div>
             <tr><td>Security group will not delete</td><td>Wait for network interfaces and load-balancer dependencies to be released, then retry cleanup.</td></tr>
             <tr><td>SSH stops working later</td><td>The ISP address may have changed; update the <code>/32</code> rule or redeploy from the current IP.</td></tr>
           </tbody>
-        </table>
+        </table></div>
 
         <h2>14. Production Improvements</h2>
         <p>This lab demonstrates the complete automation flow, but a production version should go further:</p>
@@ -257,15 +254,13 @@ python3 "Blog 39_assets/aws_web_stack.py"</div>
         </div>
       </article></div></div>
     </section>
+  </main>
 
-    <footer class="footer py-5"><div class="container"><div class="row"><div class="col-lg-12 col-12"><p class="copyright-text text-center">Copyright &copy; 2026 Mashrur Hossain Khan. All rights reserved.</p></div></div></div></footer>
-    <script src="js/jquery-3.3.1.min.js"></script>
-    <script src="js/popper.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/Headroom.js"></script>
-    <script src="js/jQuery.headroom.js"></script>
-    <script src="js/owl.carousel.min.js"></script>
-    <script src="js/smoothscroll.js"></script>
-    <script src="js/custom.js"></script>
-  </body>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>© 2026 Mashrur Hossain Khan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
 </html>

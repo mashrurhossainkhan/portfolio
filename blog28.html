@@ -35,7 +35,7 @@
         padding: 32px 0 80px;
       }
 
-      .hero {
+      .standalone-hero {
         padding: 28px;
         background: rgba(17, 24, 39, 0.92);
         border: 1px solid var(--line);
@@ -189,10 +189,29 @@
         font-weight: bold;
       }
     </style>
+    <link rel="stylesheet" href="css/homepage.css">
+    <link rel="stylesheet" href="css/blog-article.css">
   </head>
-  <body>
+<body class="article-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html#about"><span class="monogram" aria-hidden="true">MK</span> Mashrur Khan</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html#about">About</a>
+        <a href="index.html#project">Projects</a>
+        <a href="index.html#skills">Skills</a>
+        <a href="index.html#resume">Résumé</a>
+        <a href="blog.html">Writing</a>
+        <a class="button nav-contact" href="index.html#contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+
+  <main class="article-main" id="main">
     <div class="container">
-      <section class="hero">
+      <section class="article-hero standalone-hero">
         <span class="pill">LeetCode #3</span>
         <span class="pill">Sliding Window</span>
         <span class="pill">HashMap / Map</span>
@@ -359,7 +378,7 @@ var lengthOfLongestSubstring = function (s) {
 
       <section class="card">
         <h2>8. Dry run with <code>"pwwkew"</code></h2>
-        <table>
+        <div class="table-responsive"><table>
           <thead>
             <tr>
               <th>Step</th>
@@ -427,7 +446,7 @@ var lengthOfLongestSubstring = function (s) {
               <td>Duplicate 'w' again, move left</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
         <div class="tip">
           Final answer: <strong>3</strong>, because the longest substring
@@ -635,7 +654,7 @@ Step 6: duplicate w, move left -> [k e w]</code></pre>
 
       <section class="card">
         <h2>12. Time and space complexity</h2>
-        <table>
+        <div class="table-responsive"><table>
           <thead>
             <tr>
               <th>Complexity</th>
@@ -655,7 +674,7 @@ Step 6: duplicate w, move left -> [k e w]</code></pre>
               <td>Map stores characters seen in the string</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section class="card">
@@ -690,5 +709,13 @@ This gives O(n) time complexity.</code></pre>
         preparation.
       </p>
     </div>
-  </body>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>© 2026 Mashrur Hossain Khan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
 </html>
